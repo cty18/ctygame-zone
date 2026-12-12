@@ -1,1 +1,289 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameZone | Gaming Store</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #090d18;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 7%;
+    background: #111827;
+    border-bottom: 1px solid #263248;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #00e5ff;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+.hero {
+    text-align: center;
+    padding: 90px 20px;
+    background: linear-gradient(135deg, #111827, #172554, #090d18);
+}
+
+.hero h1 {
+    font-size: clamp(35px, 6vw, 60px);
+    margin-bottom: 18px;
+}
+
+.hero span {
+    color: #00e5ff;
+}
+
+.hero p {
+    color: #b7c4d8;
+    margin-bottom: 25px;
+}
+
+.btn {
+    background: #00d9f5;
+    color: #07111b;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.section {
+    padding: 50px 7%;
+}
+
+.section h2 {
+    margin-bottom: 25px;
+    font-size: 28px;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.filters button {
+    background: #1b2639;
+    color: white;
+    border: 1px solid #34445c;
+    padding: 10px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.filters button.active {
+    background: #00d9f5;
+    color: #07111b;
+}
+
+#search {
+    background: #151f30;
+    border: 1px solid #34445c;
+    color: white;
+    padding: 13px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 350px;
+    margin-bottom: 25px;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: #151f30;
+    border: 1px solid #29384f;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    border-color: #00d9f5;
+}
+
+.card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.card-info {
+    padding: 17px;
+}
+
+.card-info p {
+    color: #9eacc1;
+    margin: 10px 0;
+}
+
+.price {
+    color: #00e5ff;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.card button {
+    width: 100%;
+}
+
+.cart {
+    color: #00e5ff;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    background: #111827;
+    color: #94a3b8;
+    margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🎮 GAMEZONE</div>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#games">Games</a>
+        <a href="#games" class="cart">🛒 Cart (<span id="cartCount">0</span>)</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>LEVEL UP YOUR <span>GAME</span></h1>
+    <p>Discover amazing PC and Mobile games at GameZone.</p>
+    <button class="btn" onclick="document.getElementById('games').scrollIntoView()">
+        Explore Games
+    </button>
+</section>
+
+<section class="section" id="games">
+    <h2>🔥 Trending Games</h2>
+
+    <div class="filters">
+        <button class="active" onclick="filterGames('all',this)">All Games</button>
+        <button onclick="filterGames('PC',this)">PC Games</button>
+        <button onclick="filterGames('Mobile',this)">Mobile Games</button>
+    </div>
+
+    <input id="search" placeholder="🔍 Search games..." oninput="renderGames()">
+
+    <div class="products" id="products"></div>
+</section>
+
+<footer>
+    <p>© 2026 GameZone. All rights reserved.</p>
+    <p>Play More. Win More.</p>
+</footer>
+
+<script>
+const games = [
+    {
+        name: "Cyberpunk 2077",
+        category: "PC",
+        price: 999,
+        image: "https://placehold.co/600x400/172554/00e5ff?text=Cyberpunk+2077"
+    },
+    {
+        name: "Forza Horizon 5",
+        category: "PC",
+        price: 799,
+        image: "https://placehold.co/600x400/172554/00e5ff?text=Forza+Horizon+5"
+    },
+    {
+        name: "Minecraft",
+        category: "Mobile",
+        price: 499,
+        image: "https://placehold.co/600x400/172554/00e5ff?text=Minecraft"
+    },
+    {
+        name: "Asphalt 9",
+        category: "Mobile",
+        price: 299,
+        image: "https://placehold.co/600x400/172554/00e5ff?text=Asphalt+9"
+    }
+];
+
+let category = "all";
+let cart = [];
+
+function renderGames() {
+    const search = document.getElementById("search").value.toLowerCase();
+
+    const filtered = games.filter(game =>
+        (category === "all" || game.category === category) &&
+        game.name.toLowerCase().includes(search)
+    );
+
+    document.getElementById("products").innerHTML =
+        filtered.map(game => `
+            <div class="card">
+                <img src="${game.image}" alt="${game.name}">
+                <div class="card-info">
+                    <h3>${game.name}</h3>
+                    <p>${game.category} Game</p>
+                    <div class="price">₹${game.price}</div>
+                    <button class="btn" onclick="addToCart('${game.name}')">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        `).join("") || "<p>No games found.</p>";
+}
+
+function filterGames(type, button) {
+    category = type;
+
+    document.querySelectorAll(".filters button").forEach(btn =>
+        btn.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    renderGames();
+}
+
+function addToCart(name) {
+    cart.push(name);
+    document.getElementById("cartCount").textContent = cart.length;
+    alert(name + " added to your cart!");
+}
+
+renderGames();
+</script>
+
+</body>
+</html>
+
